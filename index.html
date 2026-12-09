@@ -1,529 +1,212 @@
-<!DOCTYPE html>
-<html lang="bn">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>SSH Device Dashboard | Click IP to Copy</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', system-ui, 'Segoe UI', 'Fira Code', monospace;
-        }
-
-        body {
-            background: #07111f;
-            padding: 2rem;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .dashboard {
-            max-width: 1100px;
-            width: 100%;
-            margin: 0 auto;
-            background: rgba(8, 18, 28, 0.85);
-            backdrop-filter: blur(10px);
-            border-radius: 2rem;
-            border: 1px solid rgba(0, 255, 255, 0.2);
-            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 255, 255, 0.1);
-            overflow: hidden;
-        }
-
-        .dashboard-header {
-            background: linear-gradient(95deg, #021a2b, #030d19);
-            padding: 1.4rem 2rem;
-            border-bottom: 1px solid #0ff2;
-            text-align: center;
-        }
-        .dashboard-header h1 {
-            font-size: 1.8rem;
-            font-weight: 500;
-            color: #a0f0ff;
-            letter-spacing: -0.3px;
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .dashboard-header h1::before {
-            content: "⚡";
-            font-size: 1.8rem;
-            filter: drop-shadow(0 0 4px cyan);
-        }
-        .sub {
-            font-size: 0.7rem;
-            color: #6c8ca0;
-            margin-top: 8px;
-        }
-
-        .action-bar {
-            background: #07131fcc;
-            padding: 1.2rem 2rem;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1.2rem;
-            align-items: flex-end;
-            justify-content: center;
-            border-bottom: 1px solid #1f3a4b;
-        }
-
-        .upload-group, .search-group {
-            flex: 1;
-            min-width: 220px;
-        }
-
-        .upload-group label, .search-group label {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 600;
-            color: #7fcdff;
-            margin-bottom: 0.4rem;
-            display: block;
-        }
-
-        .file-wrapper {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .custom-file {
-            background: #0a1929;
-            border: 1px solid #2c5a7a;
-            padding: 0.6rem 1.2rem;
-            border-radius: 60px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: #b9f3ff;
-            cursor: pointer;
-            transition: 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .custom-file:hover {
-            background: #1e4a6e;
-            border-color: #0ff;
-            color: white;
-            box-shadow: 0 0 8px #0ff3;
-        }
-
-        input[type="file"] {
-            display: none;
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 1px solid #2c5a7a;
-            padding: 0.6rem 1.2rem;
-            border-radius: 60px;
-            color: #b0e0ff;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .btn-outline:hover {
-            background: #1e3a5f;
-            border-color: #0ff;
-        }
-
-        .search-box {
-            background: #0a1929;
-            border: 1px solid #2c5a7a;
-            border-radius: 60px;
-            padding: 0.65rem 1.2rem;
-            width: 100%;
-            color: #e2f0ff;
-            font-size: 0.9rem;
-            outline: none;
-            transition: all 0.2s;
-        }
-        .search-box:focus {
-            border-color: #0ff;
-            box-shadow: 0 0 0 2px #0ff2;
-        }
-
-        .stats {
-            background: #030f18;
-            padding: 0.6rem 2rem;
-            text-align: center;
-            border-bottom: 1px solid #1f4055;
-            font-size: 0.8rem;
-            color: #7ac7e0;
-        }
-
-        .device-container {
-            padding: 1.6rem 2rem;
-            background: #020c14;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .device-grid {
-            width: 100%;
-            max-width: 800px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .device-row {
-            background: linear-gradient(105deg, #0a1722, #05101c);
-            border-radius: 1.2rem;
-            padding: 0.9rem 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            transition: all 0.2s ease;
-            border: 1px solid #1c415a;
-            width: 100%;
-        }
-
-        .device-row:hover {
-            border-color: #0ff;
-            background: #0e1e2e;
-            transform: translateX(6px);
-            box-shadow: 0 4px 12px rgba(0, 255, 255, 0.1);
-        }
-
-        .device-name {
-            font-weight: 600;
-            font-size: 1rem;
-            color: #b8f2ff;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .ip-badge {
-            font-family: 'Fira Code', monospace;
-            background: #071e2c;
-            padding: 0.2rem 0.8rem;
-            border-radius: 50px;
-            font-size: 0.7rem;
-            font-weight: 500;
-            color: #7fcdff;
-            border: 1px solid #2a6f93;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .ip-badge:hover {
-            background: #0ff2;
-            color: cyan;
-            border-color: cyan;
-            transform: scale(1.02);
-        }
-        .ip-badge:active {
-            transform: scale(0.98);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 3rem;
-            background: #0a131f80;
-            border-radius: 1.5rem;
-            color: #6c8ca0;
-            font-size: 0.9rem;
-            border: 1px dashed #2f6c8f;
-            width: 100%;
-        }
-
-        @media (max-width: 680px) {
-            body { padding: 1rem; }
-            .device-row { flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-            .device-name { justify-content: center; }
-        }
-
-        .toast-msg {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: #0a2c3c;
-            border-left: 4px solid #0ff;
-            padding: 0.6rem 1.2rem;
-            border-radius: 40px;
-            color: white;
-            font-size: 0.8rem;
-            z-index: 1000;
-            backdrop-filter: blur(12px);
-            box-shadow: 0 4px 12px black;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061421">
+<title>Device Center</title>
+<style>
+:root{color-scheme:dark;--bg:#06111e;--panel:#081b2b;--line:#164258;--cyan:#9cecff;--muted:#8daebe;--blue:#69caff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#0b2638 0,#06111e 45%,#030b13 100%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e7f8ff;min-height:100vh;padding:22px 12px}
+.app{max-width:850px;margin:auto;border:1px solid #075064;border-radius:30px;overflow:hidden;background:rgba(3,16,27,.92);box-shadow:0 18px 60px #0008}
+header{text-align:center;padding:30px 18px 24px;border-bottom:1px solid #12384a}header h1{font-size:clamp(28px,6vw,44px);margin:0;color:var(--cyan);letter-spacing:.5px}header p{margin:9px 0 0;color:var(--muted)}
+main{padding:22px 20px}.section{margin-bottom:22px}.section-title{display:block;font-weight:750;letter-spacing:1px;color:#9bdcff;margin-bottom:10px}
+.controls{display:flex;gap:10px;flex-wrap:wrap}.btn{border:1px solid #35617a;color:#b9eaff;background:#0a2030;border-radius:28px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer}.btn:hover{background:#12364c}.btn.primary{background:#0b3b54;border-color:#3888a8}.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}.search{width:100%;border:1px solid #35617a;border-radius:30px;background:#091d2c;color:#e9faff;padding:17px 20px;font-size:17px;outline:none}.search:focus{border-color:#73d8ff;box-shadow:0 0 0 3px #49bce522}
+.stats{border-block:1px solid #1a4052;text-align:center;padding:16px;color:#9bdcf1;font-size:18px;margin:8px -20px 20px}.stats strong{color:#fff}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.chip{border:1px solid #28516a;color:#a9cddd;background:#091b29;padding:7px 12px;border-radius:20px;font-size:13px;cursor:pointer}.chip.active{background:#12415a;color:#d5f5ff;border-color:#5dbce2}
+.device-list{display:grid;gap:14px}.device{border:1px solid #24465a;border-radius:25px;padding:18px 20px;background:linear-gradient(110deg,#091b2a,#071522);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.device-name{font-size:19px;font-weight:750;color:#c4efff;overflow-wrap:anywhere}.device-meta{font-size:12px;color:#819eae;margin-top:5px}.ip-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.ip{border:1px solid #387d9a;background:#09283a;color:#9bdcff;border-radius:22px;padding:8px 14px;font-family:ui-monospace,monospace;font-size:15px;cursor:pointer}.mini{border:1px solid #31566b;background:#0b2434;color:#bceaff;border-radius:18px;padding:8px 11px;cursor:pointer}
+.empty{text-align:center;color:#8daebe;padding:40px 12px;border:1px dashed #28516a;border-radius:20px}.hint{font-size:13px;color:#83a3b5;line-height:1.6}.notice{background:#102a39;border:1px solid #28536b;border-radius:14px;padding:12px 14px;color:#b6d8e7;font-size:13px;line-height:1.55;margin-top:16px}.footer{text-align:center;color:#607e90;font-size:12px;padding:0 15px 20px}
+@media(max-width:520px){body{padding:10px 7px}.app{border-radius:22px}main{padding:18px 14px}.stats{margin-inline:-14px}.device{padding:16px}.device-name{font-size:17px}.ip{font-size:13px}}
+</style>
 </head>
 <body>
-<div class="dashboard">
-    <div class="dashboard-header">
-        <h1>DEVICE CENTER</h1>
-        <div class="sub">📋 IP তে ক্লিক করলেই কপি হবে</div>
+<div class="app">
+<header><h1>⚡ DEVICE CENTER</h1><p>Router • Switch • OLT • Firewall Manager</p></header>
+<main>
+  <section class="section">
+    <span class="section-title">📁 XML FILE</span>
+    <div class="controls">
+      <label class="btn primary" for="xmlFile">📂 BROWSE XML</label>
+      <input id="xmlFile" type="file" accept=".xml,text/xml,application/xml">
+      <button class="btn" id="clearBtn" type="button">🗑 Clear</button>
+      <button class="btn" id="exportBtn" type="button" disabled>⬇ Export CSV</button>
     </div>
-
-    <div class="action-bar">
-        <div class="upload-group">
-            <label>📂 XML FILE</label>
-            <div class="file-wrapper">
-                <input type="file" id="xmlUploader" accept=".xml, .XML, text/xml">
-                <label for="xmlUploader" class="custom-file">📁 Browse XML</label>
-                <button id="clearBtn" class="btn-outline">🗑 Clear</button>
-            </div>
-        </div>
-        <div class="search-group">
-            <label>🔍 SEARCH</label>
-            <input type="text" id="searchInput" class="search-box" placeholder="name or IP ...">
-        </div>
-    </div>
-
-    <div class="stats">
-        <span>📟 total devices: <strong id="totalCount">0</strong></span>
-    </div>
-
-    <div class="device-container" id="devicesContainer">
-        <div class="device-grid" id="devicesGrid">
-            <div class="empty-state">📂 upload VanDyke SecureCRT XML<br>click on any IP to copy</div>
-        </div>
-    </div>
+    <p class="hint" id="fileInfo">Choose an XML device inventory file. The file is read locally in your browser.</p>
+  </section>
+  <section class="section">
+    <label class="section-title" for="search">🔎 SEARCH</label>
+    <input id="search" class="search" type="search" placeholder="Search by device name, IP, vendor or model..." autocomplete="off">
+  </section>
+  <div class="stats">🖥️ Total devices: <strong id="total">0</strong> <span id="shown"></span></div>
+  <div class="filters" id="filters">
+    <button class="chip active" data-filter="all">All</button>
+    <button class="chip" data-filter="router">Router</button>
+    <button class="chip" data-filter="switch">Switch</button>
+    <button class="chip" data-filter="olt">OLT</button>
+    <button class="chip" data-filter="firewall">Firewall</button>
+    <button class="chip" data-filter="other">Other</button>
+  </div>
+  <div class="device-list" id="deviceList"><div class="empty">Upload your XML file to view devices.</div></div>
+  <div class="notice"><b>SSH tip:</b> Tap an IP address to try opening your phone's registered SSH/terminal app. If no app opens, use <b>Copy SSH</b> and paste the command into Termius, JuiceSSH or Termux. For Termux: <code>pkg install openssh</code>.</div>
+</main>
+<div class="footer">Device Center • XML is processed locally; it is not uploaded to a server.</div>
 </div>
-
 <script>
-    (function() {
-        const fileInput = document.getElementById('xmlUploader');
-        const clearBtn = document.getElementById('clearBtn');
-        const searchBox = document.getElementById('searchInput');
-        const devicesGrid = document.getElementById('devicesGrid');
-        const totalSpan = document.getElementById('totalCount');
-
-        let allDevices = []; // { displayName, host, port }
-
-        function showMsg(msg, isErr = false) {
-            let old = document.querySelector('.toast-msg');
-            if(old) old.remove();
-            let div = document.createElement('div');
-            div.className = 'toast-msg';
-            div.innerHTML = `⚡ ${msg}`;
-            if(isErr) div.style.borderLeftColor = '#f66';
-            document.body.appendChild(div);
-            setTimeout(() => div.remove(), 2000);
+(() => {
+  const $ = id => document.getElementById(id);
+  let devices = [], activeFilter = 'all';
+  const clean = v => (v ?? '').toString().trim();
+  const norm = v => clean(v).toLowerCase();
+  const first = (obj, keys) => {
+    for (const k of keys) if (obj[k] != null && clean(obj[k])) return clean(obj[k]);
+    return '';
+  };
+  const aliases = {
+    name:['name','hostname','host-name','device-name','devicename','sysname','label','title'],
+    ip:['ip','ipaddress','ip-address','address','host','managementip','management-ip','mgmtip','mgmt-ip'],
+    vendor:['vendor','manufacturer','brand','make'],
+    model:['model','platform','hardware','product'],
+    type:['type','device-type','devicetype','category','role'],
+    port:['port','sshport','ssh-port','managementport'],
+    description:['description','comment','notes','location']
+  };
+  function flattenElement(el) {
+    const o = {};
+    for (const a of [...el.attributes]) o[norm(a.name).replace(/[_\s]/g,'-')] = a.value;
+    for (const child of [...el.children]) {
+      if (!child.children.length) {
+        const key = norm(child.localName || child.nodeName).replace(/[_\s]/g,'-');
+        if (o[key] == null) o[key] = child.textContent.trim();
+      }
+    }
+    return o;
+  }
+  function parseXML(text) {
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error('Invalid XML file. Please check the XML format.');
+    const candidates = [...doc.getElementsByTagName('*')].filter(el => {
+      if (!el.children.length && !el.attributes.length) return false;
+      const o = flattenElement(el);
+      return aliases.name.some(k => o[k]) || aliases.ip.some(k => o[k]);
+    });
+    const result = [];
+    for (const el of candidates) {
+      const raw = flattenElement(el);
+      // Some XML formats keep fields one level below a device node.
+      for (const child of [...el.children]) {
+        if (child.children.length) {
+          const k = norm(child.localName || child.nodeName).replace(/[_\s]/g,'-');
+          if (aliases.name.includes(k) || aliases.ip.includes(k)) raw[k] = child.textContent.trim();
         }
-
-        function getShortName(fullPath) {
-            if(!fullPath) return 'device';
-            let parts = fullPath.split('/');
-            return parts[parts.length-1];
-        }
-
-        function parseSessions(node, currentPath = '') {
-            let results = [];
-            if(node.tagName === 'key') {
-                const keyName = node.getAttribute('name');
-                const childKeys = Array.from(node.children).filter(c => c.tagName === 'key');
-                if(childKeys.length > 0) {
-                    for(let c of childKeys) {
-                        results.push(...parseSessions(c, currentPath ? `${currentPath}/${keyName}` : keyName));
-                    }
-                } else {
-                    let host = null, port = null;
-                    for(let child of node.children) {
-                        const tag = child.tagName;
-                        const nameAttr = child.getAttribute('name');
-                        if(tag === 'string' && nameAttr === 'Hostname') host = child.textContent.trim();
-                        if(tag === 'dword' && nameAttr === 'Port') port = child.textContent.trim();
-                        if(tag === 'string' && nameAttr === 'Protocol Name') {
-                            let proto = child.textContent.trim();
-                            if(!port && proto === 'Telnet') port = '23';
-                        }
-                    }
-                    if(host && host !== "") {
-                        let full = currentPath ? `${currentPath}/${keyName}` : keyName;
-                        results.push({
-                            full: full,
-                            display: getShortName(full),
-                            host: host,
-                            port: port || '22'
-                        });
-                    }
-                }
-            } else {
-                for(let child of node.children) {
-                    results.push(...parseSessions(child, currentPath));
-                }
-            }
-            return results;
-        }
-
-        function extractFromVanDyke(xmlText) {
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(xmlText, "application/xml");
-            const err = doc.querySelector('parsererror');
-            if(err) throw new Error('XML parse error');
-            let sessionsKey = null;
-            const keys = doc.getElementsByTagName('key');
-            for(let k of keys) {
-                if(k.getAttribute('name') === 'Sessions') {
-                    sessionsKey = k;
-                    break;
-                }
-            }
-            if(!sessionsKey) throw new Error('No <key name="Sessions"> found');
-            return parseSessions(sessionsKey);
-        }
-
-        function fallbackExtract(xmlText) {
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(xmlText, "application/xml");
-            let list = [];
-            const keys = doc.getElementsByTagName('key');
-            for(let k of keys) {
-                let host = null, port = null;
-                for(let child of k.children) {
-                    if(child.tagName === 'string' && child.getAttribute('name') === 'Hostname') host = child.textContent.trim();
-                    if(child.tagName === 'dword' && child.getAttribute('name') === 'Port') port = child.textContent.trim();
-                }
-                if(host) {
-                    let nameRaw = k.getAttribute('name') || 'device';
-                    list.push({
-                        full: nameRaw,
-                        display: getShortName(nameRaw),
-                        host: host,
-                        port: port || '22'
-                    });
-                }
-            }
-            return list;
-        }
-
-        async function loadXml(file) {
-            showMsg(`⏳ reading ${file.name}...`);
-            const text = await file.text();
-            let devices = [];
-            try {
-                devices = extractFromVanDyke(text);
-            } catch(e) {
-                console.warn("primary fail", e);
-                devices = fallbackExtract(text);
-            }
-            if(devices.length === 0) throw new Error("no valid session (hostname) found");
-            const unique = [];
-            const seen = new Set();
-            for(let d of devices) {
-                const key = `${d.host}:${d.port}`;
-                if(!seen.has(key)) {
-                    seen.add(key);
-                    unique.push(d);
-                }
-            }
-            allDevices = unique;
-            renderDevices();
-            showMsg(`✅ ${allDevices.length} devices loaded`);
-            localStorage.setItem('ssh_devices_backup', JSON.stringify(allDevices));
-        }
-
-        // কপি ফাংশন
-        async function copyToClipboard(text, type) {
-            try {
-                await navigator.clipboard.writeText(text);
-                showMsg(`📋 ${type} কপি: ${text}`);
-            } catch(err) {
-                showMsg(`❌ কপি ব্যর্থ`, true);
-            }
-        }
-
-        function renderDevices() {
-            const query = searchBox.value.trim().toLowerCase();
-            let filtered = allDevices;
-            if(query) {
-                filtered = allDevices.filter(d => 
-                    d.display.toLowerCase().includes(query) || 
-                    d.host.toLowerCase().includes(query)
-                );
-            }
-            if(filtered.length === 0) {
-                if(allDevices.length === 0) {
-                    devicesGrid.innerHTML = `<div class="empty-state">📂 Upload VanDyke XML file<br>click on any IP to copy</div>`;
-                } else {
-                    devicesGrid.innerHTML = `<div class="empty-state">🔍 no matching devices</div>`;
-                }
-                totalSpan.innerText = allDevices.length;
-                return;
-            }
-            let html = '';
-            for(let dev of filtered) {
-                const portShow = (dev.port && dev.port !== '22') ? `:${dev.port}` : '';
-                const displayIp = dev.host + portShow;
-                html += `
-                    <div class="device-row">
-                        <div class="device-name">
-                            🖧 ${escapeHtml(dev.display)}
-                            <span class="ip-badge" data-ip="${escapeHtml(dev.host)}" data-port="${escapeHtml(dev.port)}">${escapeHtml(displayIp)}</span>
-                        </div>
-                    </div>
-                `;
-            }
-            devicesGrid.innerHTML = html;
-            totalSpan.innerText = allDevices.length;
-
-            // প্রতিটি IP ব্যাজে ক্লিক ইভেন্ট যোগ করুন
-            document.querySelectorAll('.ip-badge').forEach(badge => {
-                badge.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const ip = badge.getAttribute('data-ip');
-                    const port = badge.getAttribute('data-port');
-                    let copyText = ip;
-                    if(port && port !== '22') copyText += `:${port}`;
-                    copyToClipboard(copyText, 'IP');
-                });
-            });
-        }
-
-        function escapeHtml(str) {
-            if(!str) return '';
-            return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : (m === '<' ? '&lt;' : '&gt;'));
-        }
-
-        function clearAll() {
-            if(allDevices.length && confirm('Clear all devices?')) {
-                allDevices = [];
-                renderDevices();
-                localStorage.removeItem('ssh_devices_backup');
-                showMsg('🧹 cleared');
-            } else if(allDevices.length === 0) {
-                showMsg('nothing to clear');
-            }
-        }
-
-        function loadFromStorage() {
-            const saved = localStorage.getItem('ssh_devices_backup');
-            if(saved) {
-                try {
-                    let parsed = JSON.parse(saved);
-                    if(Array.isArray(parsed) && parsed.length && parsed[0].host) {
-                        allDevices = parsed;
-                        renderDevices();
-                        showMsg(`💾 restored ${allDevices.length} devices`);
-                        return true;
-                    }
-                } catch(e) {}
-            }
-            return false;
-        }
-
-        fileInput.addEventListener('change', (e) => {
-            if(e.target.files && e.target.files[0]) {
-                loadXml(e.target.files[0]);
-            }
-            fileInput.value = '';
-        });
-        clearBtn.addEventListener('click', clearAll);
-        searchBox.addEventListener('input', renderDevices);
-
-        if(!loadFromStorage()) {
-            renderDevices();
-        }
-    })();
+      }
+      const d = {};
+      for (const key of Object.keys(aliases)) d[key] = first(raw, aliases[key]);
+      if (!d.name) d.name = d.ip || 'Unnamed device';
+      if (!d.ip) continue;
+      d.port = d.port || '22';
+      d.type = classify(d.type + ' ' + d.vendor + ' ' + d.model + ' ' + d.name);
+      result.push(d);
+    }
+    const seen = new Set();
+    return result.filter(d => {
+      const key = (d.name + '|' + d.ip + '|' + d.port).toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key); return true;
+    });
+  }
+  function classify(s) {
+    s = norm(s);
+    if (/firewall|fortigate|fortinet|pfsense|palo alto/.test(s)) return 'firewall';
+    if (/\bolt\b|bdcom|huawei ma\d|zte c\d/.test(s)) return 'olt';
+    if (/switch|nexus|catalyst|ce\d{4}|s\d{4}|ethernet switch/.test(s)) return 'switch';
+    if (/router|mikrotik|routeros|juniper|cisco asr|mx\d|ncs|huawei ne/.test(s)) return 'router';
+    return 'other';
+  }
+  function escapeHTML(s) {
+    return clean(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function render() {
+    const q = norm($('search').value);
+    const filtered = devices.filter(d => {
+      const matchesFilter = activeFilter === 'all' || d.type === activeFilter;
+      const matchesQuery = !q || [d.name,d.ip,d.vendor,d.model,d.type,d.description].some(x => norm(x).includes(q));
+      return matchesFilter && matchesQuery;
+    });
+    $('total').textContent = devices.length;
+    $('shown').textContent = devices.length ? ` • Showing ${filtered.length}` : '';
+    $('exportBtn').disabled = !devices.length;
+    if (!filtered.length) {
+      $('deviceList').innerHTML = `<div class="empty">${devices.length ? 'No matching devices found.' : 'Upload your XML file to view devices.'}</div>`;
+      return;
+    }
+    $('deviceList').innerHTML = filtered.map((d,i) => `
+      <article class="device">
+        <div style="min-width:0;flex:1">
+          <div class="device-name">${escapeHTML(d.name)}</div>
+          <div class="device-meta">${escapeHTML([d.vendor,d.model,d.type.toUpperCase(),d.description].filter(Boolean).join(' • '))}</div>
+        </div>
+        <div class="ip-actions">
+          <button class="ip" data-ssh="${escapeHTML(d.ip)}" data-port="${escapeHTML(d.port)}" title="Open SSH app">${escapeHTML(d.ip)}${d.port !== '22' ? ':'+escapeHTML(d.port) : ''}</button>
+          <button class="mini" data-copy="${escapeHTML(d.ip)}" title="Copy IP">Copy IP</button>
+          <button class="mini" data-cmd="${escapeHTML(d.ip)}" data-port="${escapeHTML(d.port)}">Copy SSH</button>
+        </div>
+      </article>`).join('');
+  }
+  $('xmlFile').addEventListener('change', async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const text = await file.text();
+      devices = parseXML(text);
+      $('fileInfo').textContent = `${file.name} • ${devices.length} devices detected`;
+      render();
+      if (!devices.length) $('fileInfo').textContent += ' • No IP fields recognized. Check your XML field names.';
+    } catch (err) {
+      $('fileInfo').textContent = err.message;
+      devices = []; render();
+    }
+  });
+  $('search').addEventListener('input', render);
+  $('clearBtn').addEventListener('click', () => {
+    devices = []; $('xmlFile').value = ''; $('search').value = '';
+    $('fileInfo').textContent = 'Choose an XML device inventory file. The file is read locally in your browser.';
+    activeFilter = 'all';
+    document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+    render();
+  });
+  $('filters').addEventListener('click', e => {
+    const b = e.target.closest('[data-filter]'); if (!b) return;
+    activeFilter = b.dataset.filter;
+    document.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+  $('deviceList').addEventListener('click', async e => {
+    const ssh = e.target.closest('[data-ssh]');
+    const copy = e.target.closest('[data-copy]');
+    const cmd = e.target.closest('[data-cmd]');
+    if (ssh) {
+      const ip = ssh.dataset.ssh, port = ssh.dataset.port;
+      // Android/browser may hand this URI to an installed SSH app; support varies by app.
+      location.href = `ssh://${encodeURIComponent(ip)}:${encodeURIComponent(port)}`;
+    } else if (copy) {
+      await navigator.clipboard?.writeText(copy.dataset.copy);
+      copy.textContent = 'Copied!';
+      setTimeout(() => copy.textContent = 'Copy IP', 1200);
+    } else if (cmd) {
+      const command = `ssh -p ${cmd.dataset.port} ${cmd.dataset.ssh}`;
+      await navigator.clipboard?.writeText(command);
+      cmd.textContent = 'Copied!';
+      setTimeout(() => cmd.textContent = 'Copy SSH', 1200);
+    }
+  });
+  $('exportBtn').addEventListener('click', () => {
+    const cols = ['name','ip','port','vendor','model','type','description'];
+    const csv = [cols.join(','), ...devices.map(d => cols.map(k => `"${clean(d[k]).replace(/"/g,'""')}"`).join(','))].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+    a.download = 'device-inventory.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+})();
 </script>
 </body>
 </html>
